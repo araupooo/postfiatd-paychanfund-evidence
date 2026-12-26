@@ -1,0 +1,309 @@
+{
+  "cases": [
+    {
+      "case": "format_required_fields_present",
+      "detail": "sfChannel and sfAmount plus common required fields present: format ok",
+      "pass": true
+    },
+    {
+      "case": "format_missing_channel_rejected",
+      "detail": "sfChannel absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_missing_amount_rejected",
+      "detail": "sfAmount absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_missing_common_required_rejected",
+      "detail": "sfAccount or sfFee absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_optional_expiration_absent_ok",
+      "detail": "sfExpiration and every common optional field absent: format ok",
+      "pass": true
+    },
+    {
+      "case": "gate_no_amendment_never_disabled",
+      "detail": "amendment uint256{} maps to no feature: gate passes regardless of enabled state",
+      "pass": true
+    },
+    {
+      "case": "gate_check_extra_features_base_true",
+      "detail": "no checkExtraFeatures override in PayChanFund: base returns true, no second gate",
+      "pass": true
+    },
+    {
+      "case": "flags_mask_with_fix1543_is_universal_mask",
+      "detail": "fix1543 enabled: getFlagsMask returns tfUniversalMask 0x3FFFFFFF",
+      "pass": true
+    },
+    {
+      "case": "flags_mask_without_fix1543_allows_any",
+      "detail": "fix1543 disabled: mask is 0, so even 0xFFFFFFFF passes the mask check",
+      "pass": true
+    },
+    {
+      "case": "flags_zero_and_canonical_pass_with_fix",
+      "detail": "flags=0 and tfFullyCanonicalSig alone pass with fix1543",
+      "pass": true
+    },
+    {
+      "case": "flags_universal_both_pass_with_batch",
+      "detail": "both universal bits pass when featureBatch is enabled",
+      "pass": true
+    },
+    {
+      "case": "flags_inner_batch_without_batch_feature_invalid",
+      "detail": "tfInnerBatchTxn with featureBatch off -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_low_bit_invalid_with_fix",
+      "detail": "fix1543 on: flags=0x00000001 and 0xFFFFFFFF -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_nonuniversal_high_bit_invalid_with_fix",
+      "detail": "fix1543 on: flags=0x20000000 -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "preflight_non_xrp_amount_bad_amount",
+      "detail": "non-XRP (IOU) amount, even positive -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_zero_amount_bad_amount",
+      "detail": "XRP amount 0 -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_negative_amount_bad_amount",
+      "detail": "XRP amount -1000 -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_one_drop_passes",
+      "detail": "XRP amount 1 (one drop) passes own preflight",
+      "pass": true
+    },
+    {
+      "case": "preflight_reads_no_ledger_state",
+      "detail": "own preflight outcome depends only on asset and sign: every positive XRP amount passes",
+      "pass": true
+    },
+    {
+      "case": "preclaim_base_success_no_own_checks",
+      "detail": "no PayChanFund::preclaim declared: base preclaim returns tesSUCCESS unconditionally",
+      "pass": true
+    },
+    {
+      "case": "preclaim_generic_failure_passthrough",
+      "detail": "a generic preclaim failure propagates before base preclaim and doApply",
+      "pass": true
+    },
+    {
+      "case": "preclaim_absent_channel_not_checked_until_apply",
+      "detail": "generic and base preclaim pass with no channel; the absence surfaces only in doApply as tecNO_ENTRY",
+      "pass": true
+    },
+    {
+      "case": "apply_absent_channel_tec_no_entry",
+      "detail": "no ltPAYCHAN entry at sfChannel -> tecNO_ENTRY, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_absent_channel_precedes_all_apply_checks",
+      "detail": "absent channel plus non-owner, past extend, and low balance -> tecNO_ENTRY first",
+      "pass": true
+    },
+    {
+      "case": "apply_cancel_after_equality_closes",
+      "detail": "closeTime == sfCancelAfter: channel closes and refunds instead of funding",
+      "pass": true
+    },
+    {
+      "case": "apply_cancel_after_future_funds_normally",
+      "detail": "closeTime one tick before sfCancelAfter: funding proceeds, no erase",
+      "pass": true
+    },
+    {
+      "case": "apply_expiration_equality_closes",
+      "detail": "closeTime == stored sfExpiration: channel closes instead of funding",
+      "pass": true
+    },
+    {
+      "case": "apply_expiration_one_tick_before_funds",
+      "detail": "closeTime one tick before stored sfExpiration: funding proceeds",
+      "pass": true
+    },
+    {
+      "case": "apply_expired_close_by_nonowner_refunds_owner",
+      "detail": "expired channel touched by a non-owner still closes; refund goes to the owner, permission not reached",
+      "pass": true
+    },
+    {
+      "case": "apply_expired_close_precedes_extend_validation",
+      "detail": "expired channel plus an extend below any minimum: close wins, no temBAD_EXPIRATION",
+      "pass": true
+    },
+    {
+      "case": "apply_both_deadlines_close_once",
+      "detail": "sfCancelAfter and sfExpiration both reached: one close, one erase effect",
+      "pass": true
+    },
+    {
+      "case": "apply_nonowner_tec_no_permission",
+      "detail": "third party funding a live channel -> tecNO_PERMISSION, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_destination_nonowner_tec_no_permission",
+      "detail": "the channel destination is not the owner: funding by the destination -> tecNO_PERMISSION",
+      "pass": true
+    },
+    {
+      "case": "apply_extend_at_minimum_passes",
+      "detail": "no stored expiration, close 1000, settleDelay 100: extend 1100 equals the minimum and passes",
+      "pass": true
+    },
+    {
+      "case": "apply_extend_below_minimum_tem_bad_expiration",
+      "detail": "extend 1099 is below close+settleDelay 1100 -> temBAD_EXPIRATION, expiration unchanged",
+      "pass": true
+    },
+    {
+      "case": "apply_extend_existing_earlier_expiration_is_floor",
+      "detail": "stored expiration 1050 below close+delay 1100: floor is 1050, so 1050 passes and 1049 fails",
+      "pass": true
+    },
+    {
+      "case": "apply_extend_can_shorten_to_minimum",
+      "detail": "stored expiration 2000: extend 1100 shortens it to close+settleDelay and passes",
+      "pass": true
+    },
+    {
+      "case": "apply_no_extend_leaves_expiration_unchanged",
+      "detail": "no sfExpiration in the transaction: stored expiration is untouched on success",
+      "pass": true
+    },
+    {
+      "case": "apply_bad_expiration_precedes_reserve_check",
+      "detail": "extend below minimum plus balance below reserve -> temBAD_EXPIRATION, reserve not reached",
+      "pass": true
+    },
+    {
+      "case": "apply_owner_account_absent_tef_internal",
+      "detail": "owner account entry absent in doApply -> tefINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_balance_below_reserve_tec_insufficient_reserve",
+      "detail": "balance 99 below reserve 100 -> tecINSUFFICIENT_RESERVE regardless of amount",
+      "pass": true
+    },
+    {
+      "case": "apply_balance_equal_reserve_amount_unfunded",
+      "detail": "balance 100 equals reserve 100 but amount 1 needs more -> tecUNFUNDED, not insufficient reserve",
+      "pass": true
+    },
+    {
+      "case": "apply_balance_one_below_reserve_plus_amount_unfunded",
+      "detail": "balance 349, reserve 100, amount 250: one below reserve+amount -> tecUNFUNDED",
+      "pass": true
+    },
+    {
+      "case": "apply_balance_exact_reserve_plus_amount_passes",
+      "detail": "balance 350 equals reserve 100 + amount 250: funding passes both checks",
+      "pass": true
+    },
+    {
+      "case": "apply_destination_absent_tec_no_dst",
+      "detail": "destination account absent after reserve checks pass -> tecNO_DST, no transfer effects",
+      "pass": true
+    },
+    {
+      "case": "apply_success_effects_order_and_amounts",
+      "detail": "success with extend: set_expiration, channel amount 1000+250=1250, owner balance 5000-250=4750",
+      "pass": true
+    },
+    {
+      "case": "apply_success_owner_count_and_paid_balance_unchanged",
+      "detail": "funding changes neither owner count nor the paid sfBalance of the channel",
+      "pass": true
+    },
+    {
+      "case": "apply_expiration_write_precedes_unfunded_failure",
+      "detail": "valid extend then tecUNFUNDED: the expiration write effect is already recorded in source order",
+      "pass": true
+    },
+    {
+      "case": "apply_expiration_write_precedes_no_dst_failure",
+      "detail": "valid extend then tecNO_DST: the expiration write effect is already recorded in source order",
+      "pass": true
+    },
+    {
+      "case": "close_owner_dir_failure_tef_bad_ledger",
+      "detail": "owner directory removal fails first -> tefBAD_LEDGER, no effects, not erased",
+      "pass": true
+    },
+    {
+      "case": "close_destination_dir_skipped_without_fix",
+      "detail": "destination node present but fixPayChanRecipientOwnerDir off: recipient directory not removed, close succeeds",
+      "pass": true
+    },
+    {
+      "case": "close_destination_dir_removed_with_fix",
+      "detail": "destination node present and fix on: recipient directory removed after owner directory",
+      "pass": true
+    },
+    {
+      "case": "close_destination_dir_failure_tef_bad_ledger",
+      "detail": "recipient directory removal fails -> tefBAD_LEDGER with the owner removal kept, not erased",
+      "pass": true
+    },
+    {
+      "case": "close_owner_account_absent_tef_internal",
+      "detail": "owner account absent after directory removals -> tefINTERNAL, no refund or erase",
+      "pass": true
+    },
+    {
+      "case": "close_refund_and_owner_count_decrement",
+      "detail": "channel amount 1000, paid balance 300: refund 700 to owner, owner count 3->2, erase last",
+      "pass": true
+    },
+    {
+      "case": "flow_format_rejected_precedes_flags_and_preflight",
+      "detail": "missing sfChannel plus invalid flag and zero amount: format_rejected, nothing else reached",
+      "pass": true
+    },
+    {
+      "case": "flow_invalid_flag_precedes_bad_amount",
+      "detail": "invalid flag with fix1543 plus zero amount -> temINVALID_FLAG, own preflight not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_bad_amount_precedes_absent_channel",
+      "detail": "zero amount plus absent channel -> temBAD_AMOUNT from preflight, doApply not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_full_success_funds_channel",
+      "detail": "valid format, flags, amount, live own channel: tesSUCCESS, channel amount increases by the amount",
+      "pass": true
+    },
+    {
+      "case": "never_creates_channel_or_account",
+      "detail": "no modelled effect creates a channel or an account",
+      "pass": true
+    }
+  ],
+  "digest": "f07c9320ec9d84de4a5fa79bc08adcab0a06d430e705316465f8e079bc7c56c4",
+  "overall_pass": true,
+  "passed": 60,
+  "pin": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "total": 60
+}
